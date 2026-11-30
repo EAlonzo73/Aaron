@@ -321,7 +321,7 @@
             super({
                 id,
                 ownerId,
-                name: name || 'Aaron',
+                name: name || 'Jugador',
                 x,
                 y,
                 mass,

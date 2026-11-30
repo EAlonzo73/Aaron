@@ -133,7 +133,7 @@
             // Game State
             this.mode = 'LOBBY'; // LOBBY | PLAYING | GAMEOVER
             this.playerCells = [];
-            this.playerName = 'Aaron';
+            this.playerName = 'Jugador';
             this.playerKills = 0;
             this.playerHighestStage = 0;
             this.cellIdCounter = 1;
@@ -205,7 +205,7 @@
 
         loadSaveData() {
             const defaults = {
-                nickname: 'Aaron',
+                nickname: '',
                 highScore: 0,
                 bestKills: 0,
                 bestTimeSec: 0,
@@ -229,7 +229,9 @@
         }
 
         applySaveDataToUI() {
-            this.nicknameInput.value = this.saveData.nickname || 'Aaron';
+            // Ignora el viejo nombre por defecto guardado en navegadores que ya jugaron
+            const savedName = this.saveData.nickname === 'Aaron' ? '' : this.saveData.nickname;
+            this.nicknameInput.value = savedName || '';
             this.lobbyHighScore.textContent = `${Math.floor(this.saveData.highScore)} masa`;
             this.lobbyBestTime.textContent = `${Math.floor(this.saveData.bestTimeSec)}s`;
             this.lobbyBestKills.textContent = `${this.saveData.bestKills}`;
@@ -465,7 +467,7 @@
 
         startGame() {
             const rawName = this.nicknameInput.value.trim();
-            const nickname = rawName.length > 0 ? rawName : 'Aaron';
+            const nickname = rawName.length > 0 ? rawName : 'Jugador';
             this.saveData.nickname = nickname;
             this.persistSaveData();
 

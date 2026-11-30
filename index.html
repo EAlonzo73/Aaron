@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>Aaron.io — Simulador Multijugador (Modo Broma)</title>
+    <title>Aaron.io — Multijugador Online</title>
     <link rel="icon" type="image/png" href="assets/img/stage5.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -80,7 +80,7 @@
     <!-- Start / Lobby Overlay -->
     <div id="startModal" class="modal-backdrop">
         <div class="modal-card">
-            <div class="mode-pill">MODO BROMA · SIMULACIÓN ONLINE</div>
+            <div class="mode-pill">SERVIDOR LATAM · EN LÍNEA</div>
             <h1 class="game-title">AARON<span>.IO</span></h1>
             <p class="game-subtitle">
                 Come cigarros, evoluciona de peso y devora a los demás jugadores en la arena.
@@ -121,14 +121,14 @@
                         id="nicknameInput"
                         type="text"
                         maxlength="16"
-                        placeholder="Ej. Aaron_Prime"
+                        placeholder="Escribe tu nombre"
                         autocomplete="off"
                     />
                 </div>
 
                 <div class="record-banner">
                     <div>
-                        <span class="record-label">Récord Local</span>
+                        <span class="record-label">Tu Récord</span>
                         <strong id="lobbyHighScore">0 masa</strong>
                     </div>
                     <div>
@@ -155,7 +155,7 @@
     <!-- Game Over Overlay -->
     <div id="gameOverModal" class="modal-backdrop hidden">
         <div class="modal-card gameover-card">
-            <div id="newRecordBadge" class="record-pill hidden">¡NUEVO RÉCORD LOCAL!</div>
+            <div id="newRecordBadge" class="record-pill hidden">¡NUEVO RÉCORD!</div>
             <h2 class="gameover-title">¡TE COMIERON!</h2>
             <p id="eliminatedByText" class="game-subtitle">Fuiste absorbido en la arena.</p>
 
