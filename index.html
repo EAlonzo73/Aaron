@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Aaron.io — Simulador Multijugador (Modo Broma)</title>
+    <link rel="icon" type="image/png" href="assets/img/stage5.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+    <!-- Main Arena Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud" class="hud hidden">
+        <!-- Top Left Stats -->
+        <div class="hud-card stats-panel">
+            <div class="stage-badge" id="hudStageBadge">Etapa 1: Flacucho</div>
+            <div id="vapeHudPill" class="vape-pill hidden">⚡ VAPE TURBO: <span id="vapeTimerText">3.5s</span></div>
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <span class="stat-label">Masa</span>
+                    <span class="stat-value" id="hudMass">28</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Bajas</span>
+                    <span class="stat-value" id="hudKills">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Récord</span>
+                    <span class="stat-value accent" id="hudHighScore">28</span>
+                </div>
+            </div>
+            <div class="progress-wrap">
+                <div class="progress-label">
+                    <span id="hudNextStageText">Siguiente: Rellenito (80)</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="hudStageProgress"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Right Real-time Leaderboard (Top 5) -->
+        <aside class="hud-card leaderboard-panel" aria-label="Tabla de clasificación">
+            <div class="panel-header">
+                <span class="pulse-dot"></span>
+                <h2>Top 5 Arena</h2>
+            </div>
+            <ol id="leaderboardList" class="leaderboard-list"></ol>
+            <div id="playerRankRow" class="player-rank-row hidden"></div>
+        </aside>
+
+        <!-- Top Center Split Button (Mobile & Desktop) -->
+        <button id="splitBtn" class="split-btn" type="button" title="Dividir a la mitad (Espacio)" aria-label="Dividir a la mitad">
+            <span class="split-icon">✂️</span>
+            <span class="split-label">DIVIDIR</span>
+            <span class="split-key">Espacio</span>
+        </button>
+
+        <!-- Evolution / Kill Toast -->
+        <div id="toastBanner" class="toast-banner hidden"></div>
+
+        <!-- Bottom Right Controls & Minimap -->
+        <div class="bottom-right-hud">
+            <button id="muteBtn" class="icon-btn" type="button" title="Silenciar / Activar sonido" aria-label="Alternar sonido">
+                🔊
+            </button>
+            <div class="hud-card minimap-card">
+                <canvas id="minimapCanvas" width="144" height="144"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Start / Lobby Overlay -->
+    <div id="startModal" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="mode-pill">MODO BROMA · SIMULACIÓN ONLINE</div>
+            <h1 class="game-title">AARON<span>.IO</span></h1>
+            <p class="game-subtitle">
+                Come cigarros, evoluciona de peso y devora a los demás jugadores en la arena.
+            </p>
+
+            <!-- Dynamic Stage Preview Strip -->
+            <div class="stages-preview" id="stagesPreview">
+                <div class="stage-chip">
+                    <img src="assets/img/stage1.png" alt="Etapa 1 Flacucho" />
+                    <span>Flacucho</span>
+                </div>
+                <div class="stage-arrow">→</div>
+                <div class="stage-chip">
+                    <img src="assets/img/stage2.png" alt="Etapa 2 Rellenito" />
+                    <span>Rellenito</span>
+                </div>
+                <div class="stage-arrow">→</div>
+                <div class="stage-chip">
+                    <img src="assets/img/stage3.png" alt="Etapa 3 Modo Tanque" />
+                    <span>Tanque</span>
+                </div>
+                <div class="stage-arrow">→</div>
+                <div class="stage-chip">
+                    <img src="assets/img/stage4.png" alt="Etapa 4 Modo Zen" />
+                    <span>Zen</span>
+                </div>
+                <div class="stage-arrow">→</div>
+                <div class="stage-chip">
+                    <img src="assets/img/stage5.png" alt="Etapa 5 Jefe Final" />
+                    <span>Jefe</span>
+                </div>
+            </div>
+
+            <form id="startForm" class="start-form">
+                <label class="input-label" for="nicknameInput">Tu Nombre en la Arena</label>
+                <div class="input-row">
+                    <input
+                        id="nicknameInput"
+                        type="text"
+                        maxlength="16"
+                        placeholder="Ej. Aaron_Prime"
+                        autocomplete="off"
+                    />
+                </div>
+
+                <div class="record-banner">
+                    <div>
+                        <span class="record-label">Récord Local</span>
+                        <strong id="lobbyHighScore">0 masa</strong>
+                    </div>
+                    <div>
+                        <span class="record-label">Mejor Tiempo</span>
+                        <strong id="lobbyBestTime">0s</strong>
+                    </div>
+                    <div>
+                        <span class="record-label">Máx. Bajas</span>
+                        <strong id="lobbyBestKills">0</strong>
+                    </div>
+                </div>
+
+                <button id="playBtn" class="btn-primary" type="submit">
+                    ¡ENTRAR A LA ARENA!
+                </button>
+            </form>
+
+            <p class="controls-hint">
+                Controles: <strong>Mouse / Joystick táctil</strong> para moverte · <strong>Espacio / Botón DIVIDIR</strong> para partirte · Busca <strong>Vapes</strong> (Turbo 3.5s) y evita las <strong>Sierras Fit</strong> si eres grande.
+            </p>
+        </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameOverModal" class="modal-backdrop hidden">
+        <div class="modal-card gameover-card">
+            <div id="newRecordBadge" class="record-pill hidden">¡NUEVO RÉCORD LOCAL!</div>
+            <h2 class="gameover-title">¡TE COMIERON!</h2>
+            <p id="eliminatedByText" class="game-subtitle">Fuiste absorbido en la arena.</p>
+
+            <div class="summary-grid">
+                <div class="summary-box">
+                    <span>Masa Máxima</span>
+                    <strong id="finalMaxMass">0</strong>
+                </div>
+                <div class="summary-box">
+                    <span>Jugadores Comidos</span>
+                    <strong id="finalKills">0</strong>
+                </div>
+                <div class="summary-box">
+                    <span>Supervivencia</span>
+                    <strong id="finalTime">0s</strong>
+                </div>
+                <div class="summary-box">
+                    <span>Etapa Alcanzada</span>
+                    <strong id="finalStage">Flacucho</strong>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button id="retryBtn" class="btn-primary" type="button">JUGAR DE NUEVO</button>
+                <button id="backLobbyBtn" class="btn-secondary" type="button">CAMBIAR NOMBRE</button>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="js/collisions.js"></script>
+    <script defer src="js/player.js"></script>
+    <script defer src="js/bot.js"></script>
+    <script defer src="js/app.js"></script>
+</body>
+</html>
